@@ -20,7 +20,8 @@ html.history-navigation .card { animation: none; }
 #blog_setting_card_radius input { width: 100%; accent-color: var(--themecolor); }
 .argon-masonry { column-count: var(--columns, 1); column-gap: 10px; }
 .argon-masonry > article, .argon-masonry > .shuoshuo-preview-container { break-inside: avoid; }
-.argon-masonry > nav { column-span: all; }
+.argon-masonry > nav,
+.argon-masonry > #footer { column-span: all; margin-top: 10px; }
 .argon-code-gutter { position: absolute; top: 55px; bottom: 22px; left: 0; width: 55px; z-index: 1; font: inherit; font-size: 16px; line-height: 1.5; pointer-events: none; user-select: none; overflow: hidden; color: var(--hljs-foreground-color, inherit); background: var(--hljs-background-color); }
 .argon-code-gutter > span { position: absolute; right: 15px; opacity: .55; }
 .hljs-transparent-linenumber .argon-code-gutter { background: transparent; }
