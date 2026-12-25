@@ -159,3 +159,30 @@ test('header and sidebar search open independently and do not cover category lin
   await input.press('Enter');
   await expect(page).toHaveURL(/\?s=Pagination/);
 });
+
+test('masonry footer spans every column below the articles', async ({page}) => {
+  await page.route(url => url.pathname === '/', async route => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const body = html.replace(/"waterflow_columns":"1"/, '"waterflow_columns":"2"');
+    expect(body).not.toBe(html);
+    await route.fulfill({response, body});
+  });
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/', {waitUntil:'domcontentloaded'});
+  const main = page.locator('#main');
+  // A footer split between columns has several fragments whose bounding box
+  // still looks full width, so inspect the fragments themselves.
+  const geometry = () => main.evaluate(list => {
+    const style = getComputedStyle(list);
+    const content = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const footer = [...list.querySelector(':scope > #footer').getClientRects()];
+    const bottoms = [...list.querySelectorAll(':scope > :not(#footer)')].map(el => el.getBoundingClientRect()).filter(box => box.height).map(box => box.bottom);
+    return {fragments:footer.length,fullWidth:Math.abs(footer[0].width - content) <= 1,separated:footer[0].top - Math.max(...bottoms) >= 9};
+  });
+  for (const [width, columns] of [[1440,'2'],[390,'1']]) {
+    await page.setViewportSize({width,height:1000});
+    await expect(main).toHaveCSS('column-count', columns);
+    await expect.poll(geometry).toEqual({fragments:1,fullWidth:true,separated:true});
+  }
+});
