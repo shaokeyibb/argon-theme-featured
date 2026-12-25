@@ -303,7 +303,9 @@ test('hidden banner and anchor navigation leave room for the safe header', async
     document.querySelector('#main').append(target);
     location.hash = target.id;
   });
-  await expect.poll(async () => (await page.locator('#safe-area-anchor').boundingBox()).y).toBeCloseTo(149, 0);
+  // Text above the target may leave it on a fractional pixel, while Firefox
+  // rounds the scroll position, so allow less than one pixel of difference.
+  await expect.poll(async () => Math.abs((await page.locator('#safe-area-anchor').boundingBox()).y - 149)).toBeLessThan(1);
   // Returning to a rectangular display removes all additional spacing.
   await setInsets(page, {});
   await expect(page.locator('html')).toHaveCSS('scroll-padding-top', '90px');
